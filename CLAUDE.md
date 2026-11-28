@@ -58,8 +58,12 @@ EGM artifact directory: design/
   in a gitignored `sync-pending.yml`. K2b answered 2026-11-28
   (`design/reply-4-from-vault-agent.md`, revised): site consent governs the
   site only; CV and site share the eligibility rule, neither item set
-  contains the other. Applied to the Credible goal and 0008. Next: Stages 8
-  and 9, then Step 0 (Quarto spike; Quarto is not installed yet).
+  contains the other. Applied to the Credible goal and 0008. Stage 8 done
+  (`design/intermediate_zoom_out_report.md`); decided one by one and
+  applied 2026-11-28 (pending-file rules simplified, the pending-file
+  check only warns, authored files must match an item, `sync.generate`
+  kept for rebuilding without the vault). Next: Stage 9, then Step 0
+  (Quarto spike; Quarto is not installed yet).
 
 ## Pending setup (remind me; remove each line once done)
 

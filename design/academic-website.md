@@ -4,7 +4,8 @@
 *   **Status:** Approved 2026-11-25. Review amendments of 2026-11-26,
     2026-11-27 and 2026-11-28 were approved by the owner during the EGM
     review (`design/zoom_out_report.md`, `design/comprehension_report.md`,
-    `design/goldfish_review_report.md`).
+    `design/goldfish_review_report.md`,
+    `design/intermediate_zoom_out_report.md`).
 *   **Date:** 2026-11-24
 *   **Dates in parentheses** such as "(2026-11-26)" mark choices made in
     this design. They go into the decisions listed under "Decision updates
@@ -87,8 +88,9 @@ Three things make this harder than a plain personal page:
     requirement points and personal notes. Copying from it by hand is slow
     and one mistake can publish something that git history then keeps
     forever.
-2.  **The same records feed the PDF CV.** If the site and the CV are kept
-    separately, they drift apart.
+2.  **The same records feed the PDF CV.** The vault side builds the CV, so
+    the site must apply the same eligibility rule without copying the
+    CV's item list (0008).
 3.  **Links must not break.** GitHub Pages cannot do server-side
     redirects, and academics paste links to single items into CVs, forms
     and papers. A URL that moves or disappears breaks every saved copy.
@@ -108,13 +110,11 @@ Each goal states how it will be checked.
     Check: the build fails if a paper page lacks the tags or a page is missing
     from the sitemap.
 *   **Credible.** The home page shows the date of its last update; the
-    affiliation lines are the ones fixed in 0010; the site and the public CV
-    draw on the same vault records and eligibility rule (0008, 0010). After
-    each `sync`, every item in the export is on the site (2026-11-27). The
-    site and the CV share only the eligibility rule: site consent governs
-    the site alone, so the CV (and the hosted public CV PDF) may list an
-    eligible item the site lacks, and may leave out one the site shows
-    (2026-11-28, `design/reply-4-from-vault-agent.md`). Check: `sync` stops
+    affiliation lines are the ones fixed in 0010; the site applies the same
+    eligibility rule as the public CV, but the two lists may differ by
+    design (0008; 2026-11-28, `design/reply-4-from-vault-agent.md`). After
+    each `sync`, every item in the export is on the site (2026-11-27).
+    Check: `sync` stops
     if any exported item has no manifest entry; the build fails if the home
     page lacks the last-updated date.
 *   **One source of truth.** Every paper, talk and poster shown on the site
@@ -316,22 +316,26 @@ Reconciled at finalisation (2026-11-25, each decided by the owner):
                  │ git push
  CI (GitHub)     ▼
  ┌───────────────────────────────────────────────────────────────────┐
- │ checks ─► generate --check (regenerate, compare with commit)      │
+ │ checks ─► generate.check (regenerate, compare with commit)        │
  │ ─► quarto render ─► post-render checks ─► deploy to Pages         │
  │ any failure: stop, nothing deployed, old site stays               │
  └───────────────────────────────────────────────────────────────────┘
 ```
 
 `generate` is one Python module used in two places: `sync` calls it to
-write files, and CI calls it with `--check` to compare without writing.
-Because it reads only committed files, CI can run it without the vault.
+write files, and `checks` (in the hooks and in CI) calls
+`generate.check(read)` to compare without writing. Because it reads only
+committed files, CI can run it without the vault. Its own command,
+`python -m sync.generate`, rewrites the generated files from the
+committed ones, so pages can be rebuilt on a machine without the vault
+(2026-11-28, Stage 8).
 It never opens files itself: the caller passes a reader function
 (`read(path) -> bytes | None`). The pre-commit hook reads the staged
 version, the pre-push hook and CI read a commit, and `sync` reads the disk
 with its import outputs laid over it. So each check compares the same
 version of each file, and a file staged only in part is checked as staged.
 This keeps the two programs of 0009: `sync` (local, the only reader of the
-export) and `build` (CI: checks, `generate --check`, render, deploy).
+export) and `build` (CI: checks, `generate.check`, render, deploy).
 
 ### Repo layout
 
@@ -361,7 +365,7 @@ sync/                       export_schema.py (exists), sync, generate,
 checks/                     pre-commit and CI checks, post-render checks, tests
 .githooks/pre-commit        runs checks on the staged files
 .githooks/pre-push          runs checks on every commit being pushed
-.github/workflows/build.yml CI: checks, generate --check, render, deploy
+.github/workflows/build.yml CI: checks (incl. generate.check), render, deploy
 requirements.txt            pinned Python packages
 LICENSE, LICENSE-CONTENT.md MIT for code; CC BY 4.0 notice for content (0007)
 ```
@@ -391,7 +395,7 @@ Guards:
 *   Each program has a fixed list of paths it may write and refuses any
     other path. The owner's files are on no list.
 *   Every generated file starts with a comment saying it is generated and
-    naming its source. A hand edit is caught by `generate --check` in the
+    naming its source. A hand edit is caught by `generate.check` in the
     pre-commit hook and in CI.
 *   `.claude/settings.json` (tracked) denies Claude's Edit and Write tools on
     `authored/**`, `data/manifest.yml` and `sync-pending.yml`. A deny rule
@@ -456,6 +460,7 @@ sync-pending.yml; nothing else was written" and exits 1:
 # New items: check the id (edit it if you like), then set  confirm: yes
 # Missing items: set  confirm: withdraw  only to withdraw for good.
 #   Once pushed, a withdrawal cannot be undone.
+# Only id and confirm are read; edits elsewhere are ignored.
 new:
   - uid: "r-p7m2kw4d"
     type: "papers"
@@ -469,21 +474,20 @@ missing:
     confirm: no
 ```
 
-*   The next `sync` reads it. It finishes only when every `new` entry has
+*   Each run, `sync` rebuilds the `new` and `missing` lists from the
+    export and reads only `id` and `confirm` from the existing file,
+    matched by `uid`; every other field is for display and is ignored
+    (2026-11-28, Stage 8). It finishes only when every `new` entry has
     `confirm: yes` and a valid, unique `id`, and every `missing` entry has
-    `confirm: withdraw`; `yes` is refused for a withdrawal. It then writes
-    the manifest and deletes the file. Otherwise it stops again and writes
-    nothing.
-*   Leaving `confirm: no` is how an entry is skipped for now. While any
-    entry is unconfirmed, `sync` writes nothing.
-*   If the export changed since the file was written, `sync` keeps the
-    answers for entries that still apply, adds new entries unconfirmed,
-    drops the rest and stops.
+    `confirm: withdraw` (`yes` is refused there). It then writes the
+    manifest and deletes the file. Otherwise it rewrites the file and
+    stops, writing nothing else.
+*   Leaving `confirm: no` keeps an entry waiting. While any entry waits,
+    `sync` writes nothing at all, not even the CV or other items.
 *   Before writing the file, `sync` stops with "export looks empty" if the
     export has no items while the manifest has entries not withdrawn.
-*   The owner may change only `id` and `confirm`; any other change is an
-    error.
-*   The pre-commit hook refuses a commit while the file exists.
+*   The pre-commit hook warns, but does not refuse, while the file exists
+    (check 7).
 *   Titles appear here so the owner can recognise each item. The file is
     gitignored, and each title is already in the export or in the
     committed `data/items.yml`.
@@ -557,6 +561,10 @@ order is kept.
 *   **Page or row**: an item gets a page when its authored file has a
     non-empty body, at least one `files` entry, or (papers) an `abstract`.
     Otherwise it is a row only.
+*   **Authored files must match an item**: an `authored/<type>/<id>.md`
+    whose `<type>/<id>` has no manifest entry is an error, so a mistyped
+    file name or an ID changed after the file was written never leaves a
+    summary silently off the site (2026-11-28, Stage 8).
 *   **Item page content**: title; citation line; status; links (DOI, free
     copy with its kind, preprint, public `url`); summary; CC BY abstract
     labelled "Abstract: CC BY, from doi:<doi>" with the license link; files,
@@ -593,6 +601,7 @@ order is kept.
 | Item withdrawn | Tombstone if it had a page; otherwise the row goes. The manifest entry stays. Its hosted files are deleted by the owner. |
 | Hosted file taken down (Phase 2) | The owner deletes the file and its `files` entry. Its URL stops working. If the page has no content left, it is the "page loses all content" error above. |
 | `related` names an item not in the manifest | Error. |
+| An authored file's `<type>/<id>` is not in the manifest | Error. The owner renames the file to the item's ID. |
 | Export `schema_version` is not 1 | Error, nothing written (0003). |
 | CV PDF appears or changes | Stripped, scanned, written with a new `data/cv.yml` date. A failed scan stops `sync`. |
 | CV PDF unchanged apart from metadata | Nothing written. "Unchanged" means the stripped PDF has the same bytes as the committed one. If stripping doesn't give the same bytes every run, it means instead that the vault PDF's SHA-256 matches the one in `data/cv.yml`. A throwaway test before building (Step 0 #10) settles which. |
@@ -665,11 +674,13 @@ file), in the pre-push hook (on every commit being pushed) and again in CI
     `git filter-repo`, approved by the owner each time (0009). The
     rewritten commits never contained the entry, so the pre-push hook,
     which compares each commit with its parent, passes them.
-6.  **`generate --check`**: regenerate in memory and compare with the
+6.  **`generate.check`**: regenerate in memory and compare with the
     committed generated files; any difference fails.
-7.  **No pending file** (pre-commit hook only, 2026-11-28): the commit is
-    refused while `sync-pending.yml` exists, so half-confirmed work is not
-    committed.
+7.  **Pending-file warning** (pre-commit hook only, 2026-11-28): while
+    `sync-pending.yml` exists, the hook prints that entries are waiting for
+    confirmation, and the commit goes through. It does not refuse: while
+    the file exists `sync` has written nothing, so no half-confirmed work
+    can be committed (changed 2026-11-28, Stage 8).
 
 **Post-render checks** (CI only, after `quarto render`):
 
@@ -713,7 +724,7 @@ What the hooks cannot do is under "Risks and Mitigations".
 On push to `main` (or a manual run): check out with full history (needed
 for the append-only check), set up Python 3.13 and install the pinned
 `requirements.txt` (PyYAML, pypdf, Pillow), run `checks` and
-`generate --check`, install Quarto 1.11.9 with `quarto-dev/quarto-actions`,
+`generate.check`, install Quarto 1.11.9 with `quarto-dev/quarto-actions`,
 render with the last content-commit date, run the post-render checks,
 then upload `_site` and deploy with GitHub's Pages actions. One-time
 manual step: set the repo's Pages source to "GitHub Actions".
@@ -758,7 +769,7 @@ then steps 3 (a plain `sync` run, with no pending file) and 4 (see
 "Co-author removal request").
 
 **Suggested order for the first launch (decided 2026-11-25).** Add every
-public item as a row first (steps 1, 2 and 6 only), so the site launches
+public item as a row first (steps 1 to 3 and 7 only), so the site launches
 with complete lists. Then give items pages one at a time, adding a
 summary, CC BY abstract or hosted file per item. Hosted files and rights
 notes, the part most likely to leak co-author data, then come after the
@@ -787,8 +798,9 @@ Applied only after the design is approved:
     CI reruns it and compares. Pages are still committed. The "CV advantage
     of one toolchain" lapsed with 0008 (the CV is built on the vault side);
     Quarto stays for maintainability from Python and R and for the navbar,
-    theme, listings and sitemap (2026-11-26).
-*   **0009**: `build` also runs `generate --check`; the local hooks, not CI,
+    theme, listings and sitemap (2026-11-26). The Step 0 results go under
+    "Tested".
+*   **0009**: `build` also runs `generate.check`; the local hooks, not CI,
     are the privacy gate for what reaches GitHub; a pre-push hook re-checks
     every pushed commit (2026-11-26); `sync` refuses to run without the
     hooks. `sync` does not finish while an exported item has no ID, which
@@ -844,7 +856,7 @@ owner committing from one machine does not need.
     sitemap's URL form → Step 0 tests each one with a fallback; if several
     fail, Alternative D's Python renderer is reconsidered.
 *   **Byte-identical output on Windows and Linux** is assumed, not tested
-    → `.gitattributes` forces LF; `generate --check` in CI fails on any
+    → `.gitattributes` forces LF; `generate.check` in CI fails on any
     difference, so a mismatch is caught, not shipped.
 *   **CV stripping may not be repeatable** (pypdf may write a new `/ID`)
     → Step 0 #10; the fallback is the hash rule in the Lifecycle table.
@@ -908,7 +920,7 @@ rendering, and they are never committed.
 *   **Reason for Rejection**: Rejected (owner, 2026-11-25; "Settled before
     drafting the Technical Plan"): what is committed should be what is
     published, and errors should appear in the
-    terminal. The `generate --check` step in CI keeps the main benefit
+    terminal. The `generate.check` step in CI keeps the main benefit
     (no stale page reaches the site).
 
 ### Alternative D: Other site generators
@@ -1207,9 +1219,11 @@ Record the results in 0006 under "Tested" (step 10).
         whose `url` matches `^https?://creativecommons\.org/licenses/by/`.
     5.  `append_only` against `HEAD` (`--staged`) or `--base`.
     6.  `sync.generate.check(read)` with the same reader.
-    7.  With `--staged` only: error if `sync-pending.yml` exists on disk.
+    7.  With `--staged` only: a warning, not an error, if
+        `sync-pending.yml` exists on disk.
 
-    It prints all errors, then exits 1 if there were any.
+    It prints all errors and warnings, then exits 1 if there were any
+    errors.
 
 #### 6. `checks/postrender.py` (Create)
 
@@ -1315,8 +1329,8 @@ Record the results in 0006 under "Tested" (step 10).
 
 #### 14. `sync/generate.py` (Create)
 
-*   **Type / Scope**: Python module and CLI, `python -m sync.generate
-    [--check]`.
+*   **Type / Scope**: Python module and CLI, `python -m sync.generate`
+    (rebuilds the generated files without the vault; no flags).
 *   **Proposed Changes**: `build_outputs(read) -> dict[path, bytes]`,
     pure: it reads every input through `read` and nothing else.
 
@@ -1347,6 +1361,8 @@ Record the results in 0006 under "Tested" (step 10).
         `format: poster` → `posters`; `oral` or `lecture` → `talks`.
     *   `related` targets must be in the manifest. Withdrawn targets are left
         out.
+    *   Every `authored/<type>/<id>.md` must match a manifest entry;
+        otherwise error "authored file matches no item".
     *   (Phase 2) Each hosted `files.path` must exist in `<type>/<id>/`.
     *   **Display rules:**
         *   `date_display`: `12 Sep 2024`, `Sep 2024` or `2024`, by precision.
@@ -1371,9 +1387,8 @@ Record the results in 0006 under "Tested" (step 10).
         `The public CV will be posted here.`
     *   `check(read)`: build the outputs with `read` and compare each with
         `read(path)` for the same path; list every file that differs or is
-        missing. `main(check)`: with `--check`, run `check(disk_reader)`.
-        Without it, call
-        `write_outputs` with allowed patterns `*/listing.yml`,
+        missing. `checks` calls it. `main()`: build with the disk reader
+        and call `write_outputs` with allowed patterns `*/listing.yml`,
         `papers|talks|posters/*/index.qmd`, `cv/index.qmd`, `data/ledger.txt`.
 
 #### 15. `sync/importer.py` (Create)
@@ -1398,8 +1413,8 @@ Record the results in 0006 under "Tested" (step 10).
         `data/items.yml`.
     *   **Pending:** build the wanted pending entries (`new`, `missing`).
         Carry over `id` and `confirm` from `pending` for every `uid` still
-        wanted; drop the others. Validate: only `id` and `confirm` may
-        differ from what `sync` wrote; `confirm` is `yes`/`no` for `new`
+        wanted; drop the others; ignore every other field. Validate:
+        `confirm` is `yes`/`no` for `new`
         and `withdraw`/`no` for `missing`; each confirmed `id` matches the
         regex and is unique within its type.
     *   If anything is wanted and any entry is unconfirmed or invalid,
@@ -1496,8 +1511,9 @@ Record the results in 0006 under "Tested" (step 10).
         errors; a withdrawn item with a page gets a tombstone; a withdrawn
         row-only item loses its row; `related` to a withdrawn item is left
         out; a preprint published in place keeps its URL and moves in order;
-        running `build_outputs` twice gives identical bytes; `--check`
-        reports a hand-edited page.
+        an authored file with no manifest entry errors; running
+        `build_outputs` twice gives identical bytes; `check` reports a
+        hand-edited page.
     *   Importer: every error row of the Lifecycle table; CV missing,
         unchanged and updated. With pending files built in the test: a new
         item writes a pending file and no outputs; `confirm: yes` appends
@@ -1505,7 +1521,7 @@ Record the results in 0006 under "Tested" (step 10).
         with the pending file kept; a clash gets the next title word, and a
         double clash gives an empty `id`; `2D` is skipped; accented and
         compound surnames; a missing item is withdrawn on `withdraw` and
-        refused on `yes`; an edited `uid` or `title` is an error; a changed
+        refused on `yes`; an edited `title` is ignored; a changed
         export keeps the answers that still apply; an empty export with
         live manifest entries stops before any pending file.
     *   Schemas: each rule accepts and rejects.
@@ -1701,7 +1717,8 @@ Record the results in 0006 under "Tested" (step 10).
     *   setup from a fresh clone: Python 3.13, `pip install -r
         requirements.txt`, Quarto 1.11.9, `git config core.hooksPath
         .githooks`, `VAULT_DIR`;
-    *   the commands `sync`, `sync --dry-run`, `sync.strip`,
+    *   the commands `sync`, `sync --dry-run`, `sync.generate` (rebuild
+        pages without the vault), `sync.strip`,
         `quarto preview`, the tests (and `sync.abstract_license` in
         Phase 2);
     *   the seven "Adding an item" steps;
@@ -1726,24 +1743,8 @@ Record the results in 0006 under "Tested" (step 10).
 
 *   **Type / Scope**: Decision records, updated after the design is
     approved.
-*   **Proposed Changes**: As listed in "Decision updates this plan needs":
-    *   0002: the `aliases:` safety net is withdrawn, pages do not move, and
-        the ledger holds page URLs only.
-    *   0003: `sync` suggests IDs, confirmed in `sync-pending.yml`; the year
-        is the year of `date` when the ID is made.
-    *   0004: the license record moves to `data/abstract-licenses.yml`;
-        `related` and `files` live in the authored front matter; visibility
-        is the vault consent plus the owner's ID confirmation.
-    *   0006: the two-step `sync`; CI reruns `generate --check`; the CV
-        reason has lapsed; the Step 0 results go under "Tested".
-    *   0007: the license record's location; the `start` date rule.
-    *   0009: `build` runs `generate --check`; the local hooks are the
-        privacy gate for what reaches GitHub; the pre-push hook; `sync`
-        refuses to run without the hooks; `sync` does not finish while an
-        exported item has no ID; withdrawals confirmed with `withdraw`; CI's
-        append-only baseline.
-
-    Each change is dated 2026-11-25 or later.
+*   **Proposed Changes**: As listed in "Decision updates this plan needs"
+    (Technical Plan); each change is dated 2026-11-25 or later.
 
 #### 40. `images/headshot.jpg`, hosted item files (Create, when the owner provides them)
 
@@ -1769,9 +1770,11 @@ Record the results in 0006 under "Tested" (step 10).
         folder as `shared/cv/out/site-export.yaml` and set `VAULT_DIR` to
         it. In a scratch clone (never committed), run `sync`, set
         `confirm: yes` for the five suggested IDs in `sync-pending.yml`, and
-        run `sync` again. Then run `quarto render` and
-        `checks.postrender`, and confirm rows, pages, a tombstone and the
-        sitemap.
+        run `sync` again. Write one `authored/papers/<id>.md` with a body
+        and run `sync`. Run `quarto render` and `checks.postrender`, and
+        confirm the rows, that page and the sitemap. Then remove that item
+        from the scratch export, run `sync`, set `confirm: withdraw`, run
+        `sync` again, render again, and confirm the tombstone.
     2.  **Hook leak test.** In a scratch clone, stage one file per leak kind
         (fake values) and a PDF with metadata. Each commit is refused.
     3.  **Bypass test.** In the same scratch clone, with a local bare repo as
@@ -1780,7 +1783,7 @@ Record the results in 0006 under "Tested" (step 10).
         replaces the earlier CI leak test (2026-11-26), which would have
         published a fake leak in the public repo's history.
     4.  **Ledger test.** In a scratch clone, delete a generated page for a
-        ledger URL. `generate --check` and `checks.postrender` both fail.
+        ledger URL. `python -m checks` and `checks.postrender` both fail.
     5.  **Fresh clone.** The first push to `main` builds and deploys from a
         clean checkout (the Zero cost, no lock-in goal).
     6.  **Timed walkthrough.** Add the first real item following "Adding an
