@@ -21,6 +21,13 @@ FILE_KEYS = {"url", "label", "rights"}
 NOT_STRING = "must be a quoted string"
 
 
+def derived_type(rec):
+    """The manifest type of an export record: papers, talks or posters."""
+    if rec["type"] == "publication":
+        return "papers"
+    return "posters" if rec.get("format") == "poster" else "talks"
+
+
 def validate_manifest(data):
     """data/manifest.yml: a list of {uid, type, id, withdrawn?}."""
     if not isinstance(data, list):

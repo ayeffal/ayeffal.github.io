@@ -16,7 +16,7 @@ import yaml
 from sync.export_schema import validate_export
 from sync.files import (YamlError, at_repo_root, disk_reader, load_yaml, read_front_matter,
                         write_outputs)
-from sync.schemas import TYPES, validate_authored, validate_cv, validate_manifest
+from sync.schemas import TYPES, derived_type, validate_authored, validate_cv, validate_manifest
 
 FIXED_PAGES = ("/", "/research/", "/papers/", "/talks/", "/posters/", "/cv/")
 
@@ -72,7 +72,7 @@ def _yaml_error(path, e):
     return f"{path}{e}" if e.line else f"{path}: {e}"
 
 
-def _load(read, path, validate, errors):
+def load_repo_file(read, path, validate, errors):
     """Load and validate a data file; None when absent or invalid."""
     text = _text(read, path, errors)
     if text is None:
@@ -85,12 +85,6 @@ def _load(read, path, validate, errors):
     problems = validate(data)
     errors.extend(f"{path}: {p}" for p in problems)
     return None if problems else data
-
-
-def _derived_type(rec):
-    if rec["type"] == "publication":
-        return "papers"
-    return "posters" if rec.get("format") == "poster" else "talks"
 
 
 # ------------------------------------------------------------- formatting
@@ -240,11 +234,11 @@ def _authored(read, paths, manifest_keys, errors):
 
 def build_outputs(read, paths):
     errors = []
-    items_data = _load(read, "data/items.yml", validate_export, errors)
+    items_data = load_repo_file(read, "data/items.yml", validate_export, errors)
     records = items_data["items"] if items_data else []
     position = {r["uid"]: i for i, r in enumerate(records)}
-    manifest = _load(read, "data/manifest.yml", validate_manifest, errors) or []
-    cv = _load(read, "data/cv.yml", validate_cv, errors)
+    manifest = load_repo_file(read, "data/manifest.yml", validate_manifest, errors) or []
+    cv = load_repo_file(read, "data/cv.yml", validate_cv, errors)
     ledger_text = _text(read, "data/ledger.txt", errors) or ""
     ledger = {ln.strip() for ln in ledger_text.split("\n")
               if ln.strip() and not ln.startswith("#")}
@@ -260,7 +254,7 @@ def build_outputs(read, paths):
             errors.append(f"data/manifest.yml[{i}]: uid: no record in data/items.yml")
             continue
         rec = records[position[e["uid"]]]
-        if _derived_type(rec) != e["type"]:
+        if derived_type(rec) != e["type"]:
             errors.append(f"data/manifest.yml[{i}]: type: differs from the record's type")
             continue
         auth = authored.get((e["type"], e["id"]), empty)
