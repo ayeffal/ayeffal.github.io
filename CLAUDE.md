@@ -62,8 +62,12 @@ EGM artifact directory: design/
   (`design/intermediate_zoom_out_report.md`); decided one by one and
   applied 2026-11-28 (pending-file rules simplified, the pending-file
   check only warns, authored files must match an item, `sync.generate`
-  kept for rebuilding without the vault). Next: Stage 9, then Step 0
-  (Quarto spike; Quarto is not installed yet).
+  kept for rebuilding without the vault). Stage 9 done
+  (`design/implementation_readiness_report.md`); decided one by one and
+  applied 2026-11-28 (order of work rebuilt, venv chosen, hooks written
+  out, owner's display wording: "More", ISO dates, no "Free"). The EGM
+  review is complete. Next: Step 0 (Quarto spike; Quarto is not
+  installed yet).
 
 ## Pending setup (remind me; remove each line once done)
 
