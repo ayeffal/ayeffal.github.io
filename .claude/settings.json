@@ -1,12 +1,4 @@
 {
-  "enabledPlugins": {
-    "claude-md-management@claude-plugins-official": true,
-    "hookify@claude-plugins-official": true,
-    "egm@egm": true,
-    "frontend-design@claude-plugins-official": true,
-    "modern-web-guidance@claude-plugins-official": true,
-    "playwright@claude-plugins-official": true
-  },
   "permissions": {
     "deny": [
       "Edit(/authored/**)",
@@ -14,7 +6,36 @@
       "Edit(/data/manifest.yml)",
       "Write(/data/manifest.yml)",
       "Edit(/sync-pending.yml)",
-      "Write(/sync-pending.yml)"
+      "Write(/sync-pending.yml)",
+      "Edit(/data/items.yml)",
+      "Write(/data/items.yml)",
+      "Edit(/data/cv.yml)",
+      "Write(/data/cv.yml)",
+      "Edit(/data/ledger.txt)",
+      "Write(/data/ledger.txt)",
+      "Edit(/papers/listing.yml)",
+      "Write(/papers/listing.yml)",
+      "Edit(/talks/listing.yml)",
+      "Write(/talks/listing.yml)",
+      "Edit(/posters/listing.yml)",
+      "Write(/posters/listing.yml)",
+      "Edit(/cv/index.qmd)",
+      "Write(/cv/index.qmd)",
+      "Edit(/papers/*/index.qmd)",
+      "Write(/papers/*/index.qmd)",
+      "Edit(/talks/*/index.qmd)",
+      "Write(/talks/*/index.qmd)",
+      "Edit(/posters/*/index.qmd)",
+      "Write(/posters/*/index.qmd)"
     ]
+  },
+  "enabledPlugins": {
+    "claude-md-management@claude-plugins-official": true,
+    "hookify@claude-plugins-official": true,
+    "egm@egm": true,
+    "frontend-design@claude-plugins-official": true,
+    "modern-web-guidance@claude-plugins-official": true,
+    "playwright@claude-plugins-official": true,
+    "claude-code-setup@claude-plugins-official": true
   }
 }
