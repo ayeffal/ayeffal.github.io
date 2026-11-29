@@ -19,8 +19,17 @@ Blog, analytics, trackers, comments, forms, custom domain.
 - Make the smallest change that fully solves the task.
 - No unrequested features, abstractions or dependencies.
 - End each reply with what you skipped or didn't verify.
+- Never write `authored/**`, `data/manifest.yml` or `sync-pending.yml`; propose
+  text in chat.
+- Never edit generated files. New IDs and withdrawals are confirmed only by the
+  owner, in `sync-pending.yml`.
 - Before any commit or push, run `git remote get-url origin`. If it isn't
   `https://github.com/ayeffal/ayeffal.github.io.git`, stop and tell me.
+
+## Setup
+
+- Set `VAULT_DIR` (value in CLAUDE.local.md).
+- Run `sync` with `.venv` active.
 
 ## Privacy
 
