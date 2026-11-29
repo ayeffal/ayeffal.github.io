@@ -1,0 +1,13 @@
+---
+title: "Abraham Yeffal"
+include-in-header: _includes/person.html
+---
+
+Doctoral fellow, CONICET · PhD candidate, School of Medicine, University of Buenos Aires (UBA)\
+Physiology of Action Lab, ICIFI, School of Science and Technology (ECyT), University of San Martín (UNSAM)
+
+{{< include /authored/home.md >}}
+
+[ORCID](https://orcid.org/0000-0002-9645-6664) · [Google Scholar](https://scholar.google.com/citations?user=vT8iym4AAAAJ)
+
+Last updated {{< meta last-updated >}}

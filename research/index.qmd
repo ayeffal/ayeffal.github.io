@@ -1,0 +1,7 @@
+---
+title: "Research"
+---
+
+{{< include /authored/research.md >}}
+
+In Spanish: Instituto de Ciencias Físicas (ICIFI), Escuela de Ciencia y Tecnología (ECyT), Universidad Nacional de San Martín (UNSAM); Facultad de Medicina, Universidad de Buenos Aires.

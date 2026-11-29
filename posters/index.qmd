@@ -1,0 +1,18 @@
+---
+title: "Posters"
+listing:
+  contents: listing.yml
+  type: table
+  sort: false
+  fields: [date_display, title, citation, status_display, page]
+  field-display-names:
+    date_display: "Date"
+    title: "Title"
+    citation: "Details"
+    status_display: "Status"
+    page: " "
+  filter-ui: false
+  sort-ui: false
+---
+
+Talks are on the [talks page](../talks/index.qmd).

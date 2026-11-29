@@ -1,0 +1,42 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - index.qmd
+    - research/index.qmd
+    - cv/index.qmd
+    - papers/**/*.qmd
+    - talks/**/*.qmd
+    - posters/**/*.qmd
+
+website:
+  title: "Abraham Yeffal"
+  site-url: "https://ayeffal.github.io/"
+  search: false
+  navbar:
+    left:
+      - text: "Home"
+        href: index.qmd
+      - text: "Research"
+        href: research/index.qmd
+      - text: "Papers"
+        href: papers/index.qmd
+      - text: "Talks and posters"
+        menu:
+          - text: "Talks"
+            href: talks/index.qmd
+          - text: "Posters"
+            href: posters/index.qmd
+      - text: "CV"
+        href: cv/index.qmd
+  page-footer:
+    center: |
+      ayeffal (at) unsam (dot) edu (dot) ar · [Content CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Code MIT](https://github.com/ayeffal/ayeffal.github.io/blob/main/LICENSE)
+
+format:
+  html:
+    theme: default
+    html-math-method: plain
+
+# CI overrides this with the date of the last content commit.
+last-updated: "local preview"
