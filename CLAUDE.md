@@ -82,12 +82,11 @@ EGM artifact directory: design/
   (Quarto spike) done 2026-11-28, results in 0006 "Tested".
 - Order of work steps 0-12 are done and committed (Phase 1 only; Phase 2 is
   not built). The CI workflow, the hooks' pre-push side and a real CV have
-  not run yet. Next: step 13, the first real `sync` and the first push. Open
-  before it: `authored/home.md` and `authored/research.md` (owner; the build
-  fails without them), the repo's Pages source set to "GitHub Actions"
-  (owner), and the two confirmed paper IDs (`data/manifest.yml`, `items.yml`
-  and `papers/listing.yml` are written but not committed; a commit makes the
-  IDs permanent once pushed).
+  not run yet. Next: step 13, the first push of the local commits that are not
+  on GitHub. The two papers' IDs, `authored/home.md` and `authored/research.md`
+  are committed, and the Pages source is "GitHub Actions". The push makes the
+  two IDs permanent and runs the CI workflow for the first time. The security
+  review and the code review of those commits are done (2026-11-29).
 
 ## Pending setup (remind me; remove each line once done)
 

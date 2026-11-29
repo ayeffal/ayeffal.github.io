@@ -650,7 +650,8 @@ file), in the pre-push hook (on every commit being pushed) and again in CI
     codes are matched only in the CPA form (a letter, four digits, three
     letters); the old four-digit form cannot be told apart from a year and
     is not scanned. Known false positives (the ORCID iD, DOIs, `YYYY-MM-DD`
-    dates) are exempt by pattern, in one list in the code. Every pattern is
+    dates) are exempt by pattern, in one list in the code. DNI and CUIL are
+    not looked for inside URLs (2026-11-29). Every pattern is
     tested against the sample export and the generated pages, which must
     pass clean. Error messages name file and line, never the matched text.
 
@@ -1229,8 +1230,11 @@ written, except #9 above.
         *   absolute paths: a drive letter on its own
             (`(?<![A-Za-z0-9])[A-Za-z]:[\\/](?![\\/])`, so `https://` does
             not match; 2026-11-28, Stage 9), `/Users/`, `/home/`, `~/`;
-        *   DNI (`\b\d{2}\.?\d{3}\.?\d{3}\b`);
-        *   CUIL (`\b\d{2}-?\d{8}-?\d\b`);
+        *   DNI (`\b\d{2}\.?\d{3}\.?\d{3}\b`) and CUIL
+            (`\b\d{2}-?\d{8}-?\d\b`), both looked for only after every
+            `http(s)://\S+` URL has been replaced by one space (2026-11-29,
+            code review: an 8-digit record ID in a Zenodo or PubMed URL is
+            not a DNI). Every other pattern still sees the URL;
         *   any email address (`[\w.+-]+@[\w-]+(\.[\w-]+)*\.[A-Za-z]{2,}`);
         *   phone numbers: a `+54` prefix (`\+54[\s-]?\d`), or 8 or more
             digits in groups split by spaces or dashes

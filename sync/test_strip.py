@@ -3,6 +3,7 @@ import os
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 
 from PIL import Image
 from pypdf import PdfReader, PdfWriter
@@ -113,6 +114,11 @@ class Cli(unittest.TestCase):
     def test_refuses_source_outside_staging(self):
         self.assertEqual(self.run_cli("other.png", "images/headshot.jpg"), 1)
         self.assertEqual(self.run_cli("staging/../other.png", "images/headshot.jpg"), 1)
+
+    def test_source_on_another_drive_gets_the_normal_message(self):
+        with mock.patch("os.path.commonpath", side_effect=ValueError):
+            self.assertEqual(self.run_cli("staging/me.png", "images/headshot.jpg"), 1)
+        self.assertFalse(os.path.exists(os.path.join(self.root, "images")))
 
     def test_refuses_other_destination(self):
         self.assertEqual(self.run_cli("staging/me.png", "images/other.jpg"), 1)

@@ -38,6 +38,18 @@ class Scan(unittest.TestCase):
                      "0000-0002-1825-0097", "2024-12-24", "Doe J, Roe AB"):
             self.assertEqual(kinds(text), [], text)
 
+    def test_record_ids_in_urls_are_not_a_dni(self):
+        for url in ("https://zenodo.org/records/12345678",
+                    "https://pubmed.ncbi.nlm.nih.gov/38123456/"):
+            self.assertEqual(kinds("url: " + url), [], url)
+
+    def test_dni_next_to_a_url_is_still_caught(self):
+        self.assertEqual(kinds("see https://x.org/a and " + DNI), ["DNI"])
+        self.assertEqual(kinds("12345678"), ["DNI"])
+
+    def test_email_inside_a_url_is_still_caught(self):
+        self.assertEqual(kinds("https://x.org/a?mail=" + EMAIL), ["email"])
+
     def test_pages_line_is_not_a_phone(self):
         self.assertEqual(kinds("pages: 1234-5678-9012"), [])
         self.assertEqual(kinds("see 1234-5678-9012"), ["phone"])

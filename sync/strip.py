@@ -83,7 +83,11 @@ def main(argv=None, cwd="."):
         print("run this from the repo root")
         return 1
     root = os.path.realpath(os.path.join(cwd, "staging"))
-    if os.path.commonpath([root, os.path.realpath(os.path.join(cwd, src))]) != root:
+    try:
+        inside = os.path.commonpath([root, os.path.realpath(os.path.join(cwd, src))]) == root
+    except ValueError:  # a path on another drive (Windows)
+        inside = False
+    if not inside:
         print(f"{src}: must be under staging/")
         return 1
     if dest not in DESTINATIONS:
