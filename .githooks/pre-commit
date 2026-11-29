@@ -1,0 +1,5 @@
+#!/bin/sh
+py=python
+[ -x .venv/Scripts/python.exe ] && py=.venv/Scripts/python.exe
+[ -x .venv/bin/python ] && py=.venv/bin/python
+exec "$py" -m checks --staged --local

@@ -52,6 +52,14 @@ def read_front_matter(text):
     return data, body
 
 
+def at_repo_root(cwd="."):
+    """True when `cwd` is the top folder of a git repo (the command lines
+    refuse to run anywhere else)."""
+    top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=cwd,
+                         capture_output=True, stdin=subprocess.DEVNULL)
+    return top.returncode == 0 and os.path.samefile(top.stdout.decode().strip(), cwd)
+
+
 def _allowed(path, allowed):
     p = PurePosixPath(path)
     if p.is_absolute() or ".." in p.parts or "\\" in path:

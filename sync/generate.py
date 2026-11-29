@@ -8,15 +8,13 @@ field, never a value (decision 0009).
 """
 
 import html
-import os
-import subprocess
 import sys
 from pathlib import PurePosixPath
 
 import yaml
 
 from sync.export_schema import validate_export
-from sync.files import (YamlError, disk_reader, load_yaml, read_front_matter,
+from sync.files import (YamlError, at_repo_root, disk_reader, load_yaml, read_front_matter,
                         write_outputs)
 from sync.schemas import TYPES, validate_authored, validate_cv, validate_manifest
 
@@ -342,14 +340,8 @@ def check(read, paths):
     return problems
 
 
-def _at_repo_root():
-    top = subprocess.run(["git", "rev-parse", "--show-toplevel"],
-                         capture_output=True, stdin=subprocess.DEVNULL)
-    return top.returncode == 0 and os.path.samefile(top.stdout.decode().strip(), ".")
-
-
 def main():
-    if not _at_repo_root():
+    if not at_repo_root():
         print("run this from the repo root")
         return 1
     read, paths = disk_reader()

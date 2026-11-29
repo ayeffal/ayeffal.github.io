@@ -1,0 +1,12 @@
+#!/bin/sh
+py=python
+[ -x .venv/Scripts/python.exe ] && py=.venv/Scripts/python.exe
+[ -x .venv/bin/python ] && py=.venv/bin/python
+z=0000000000000000000000000000000000000000
+while read local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$z" ] && continue   # a branch deletion
+  for c in $(git rev-list "$local_sha" --not --remotes); do
+    "$py" -m checks --commit "$c" --local </dev/null || exit 1
+  done
+done
+exit 0
