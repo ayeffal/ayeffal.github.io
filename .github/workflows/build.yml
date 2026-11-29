@@ -1,0 +1,65 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -t . -s sync
+      - run: python -m unittest discover -t . -s checks
+      # An empty value (a manual run) means there is no base commit.
+      - run: python -m checks --commit HEAD --base "$BEFORE"
+        env:
+          BEFORE: ${{ github.event.before }}
+
+  build:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - uses: quarto-dev/quarto-actions/setup@v2.2.0
+        with:
+          version: 1.11.9
+      - name: Render with the date of the last content commit
+        run: quarto render -M last-updated:$(git log -1 --format=%cs -- data authored '*.qmd')
+      - run: python -m checks.postrender _site
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1
