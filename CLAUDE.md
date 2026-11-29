@@ -28,7 +28,9 @@ Blog, analytics, trackers, comments, forms, custom domain.
 
 ## Setup
 
-- Set `VAULT_DIR` (value in CLAUDE.local.md).
+- The vault is the `Vault` folder in the home folder, on every device; `sync`
+  uses it unless `VAULT_DIR` is set (a different location goes in
+  CLAUDE.local.md).
 - Run `sync` with `.venv` active.
 
 ## Privacy

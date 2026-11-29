@@ -1716,7 +1716,9 @@ written, except #9 above.
 *   **Type / Scope**: CLI, `python -m sync [--dry-run]`.
 *   **Proposed Changes**:
     1.  Fail unless `git config core.hooksPath` is `.githooks`.
-    2.  Fail unless `VAULT_DIR` is set and points to an existing folder.
+    2.  Use `VAULT_DIR` if set, otherwise `~/Vault` (owner, 2026-11-29: the
+        vault is at that place on every device). Fail unless the folder
+        exists.
     3.  a.  Read `sync-pending.yml` if it exists; run `importer` with
             `datetime.date.today()`.
         b.  If it returns a pending file: with `--dry-run`, print

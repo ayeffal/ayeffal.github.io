@@ -56,11 +56,21 @@ class Guards(Case):
         self.assertEqual(code, 1)
         self.assertIn("hooksPath", lines[0])
 
-    def test_refuses_without_vault_dir(self):
-        with mock.patch.dict(os.environ, {"VAULT_DIR": ""}):
+    def test_refuses_when_vault_folder_is_missing(self):
+        with mock.patch.dict(os.environ, {"VAULT_DIR": os.path.join(self.vault, "nope")}):
             lines, code = self.run_sync()
         self.assertEqual(code, 1)
-        self.assertIn("VAULT_DIR", lines[0])
+        self.assertIn("vault folder not found", lines[0])
+
+    def test_defaults_to_vault_in_home(self):
+        home = os.path.dirname(self.vault)
+        os.rename(self.vault, os.path.join(home, "Vault"))
+        self.write("data/manifest.yml", imp.MANIFEST_HEADER + "[]\n")
+        with mock.patch.dict(os.environ, {"VAULT_DIR": ""}), \
+                mock.patch("pathlib.Path.home", return_value=Path(home)):
+            lines, code = self.run_sync("--dry-run")
+        self.assertEqual((code, lines[-1]),
+                         (0, "1 items need an ID, 0 missing from the export"))
 
 
 class Flow(Case):

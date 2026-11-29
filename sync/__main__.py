@@ -48,9 +48,9 @@ def run(argv=None, cwd=".", today=None):
         return ["run this from the repo root"], 1
     if _hooks_path(cwd) != ".githooks":
         return ["git config core.hooksPath must be .githooks"], 1
-    vault = os.environ.get("VAULT_DIR")
-    if not vault or not os.path.isdir(vault):
-        return ["VAULT_DIR must be set to the vault folder"], 1
+    vault = os.environ.get("VAULT_DIR") or str(Path.home() / "Vault")
+    if not os.path.isdir(vault):
+        return ["vault folder not found: set VAULT_DIR, or put the vault at ~/Vault"], 1
 
     read, paths = disk_reader(cwd)
     pending = None
