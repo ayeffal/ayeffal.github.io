@@ -1,6 +1,7 @@
 # 0007. Licenses
 
-Status: accepted, 2026-11-21
+Status: accepted, 2026-11-21. Updated 2026-11-29 to match the approved design
+(`design/academic-website.md`).
 
 ## Context
 
@@ -32,12 +33,15 @@ reused. A license already given for a copy cannot be taken back.
 - **Checking the abstract's license (added 2026-11-24).** When the owner adds
   an abstract, a local check asks the Crossref API for the paper's DOI and
   accepts it only if a license entry for the published version (or with an
-  unspecified version) is a `creativecommons.org/licenses/by/` URL. It then
-  records that URL, the DOI and the check date in the authored file (0004).
-  The license is recorded once, at that moment, because publishers can
-  change Crossref entries later. The automatic build makes no network call:
-  it fails if a page shows an abstract whose file lacks these fields or
-  whose recorded URL is not CC BY. Alternatives rejected: Unpaywall (needs an
+  unspecified version) is a `creativecommons.org/licenses/by/` URL whose
+  `start` date is on or before the day of the check, so an embargoed license
+  does not count yet (2026-11-28). It then records that URL, the DOI and the
+  check date in `data/abstract-licenses.yml`, keyed by `<type>/<id>`, not in
+  the authored file (changed 2026-11-27; 0004). The license is recorded once,
+  at that moment, because publishers can change Crossref entries later. The
+  automatic build makes no network call: it fails if a page shows an
+  abstract with no record, or whose recorded URL is not CC BY. This is Phase
+  2: it is built when the first item needs it. Alternatives rejected: Unpaywall (needs an
   email in each request), a hand-typed field (nothing catches a mistake),
   and Zotero's free-text Rights field via ZotLit (inconsistent, and the
   registry notes are not ZotLit-managed).
@@ -55,7 +59,7 @@ reused. A license already given for a copy cannot be taken back.
 ## Consequences
 
 - Anyone may copy and adapt the code and the owner's text, with credit.
-- A licence file for each (`LICENSE` for code, a content license notice) is
-  still to be created at build time. It was not created now.
+- A license file for each (`LICENSE` for code, `LICENSE-CONTENT.md` for the
+  content notice) was created on 2026-11-29, with copyright year 2026.
 - Wrongly attributing a file to the owner's license is a rights error. The
   per-file note and the hookify rule (CLAUDE.md) should guard against it.

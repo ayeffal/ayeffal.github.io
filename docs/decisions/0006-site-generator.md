@@ -1,6 +1,7 @@
 # 0006. Site generator: Quarto
 
-Status: accepted, 2026-11-21
+Status: accepted, 2026-11-21. Updated 2026-11-29 to match the approved design
+(`design/academic-website.md`).
 
 ## Context
 
@@ -18,7 +19,10 @@ locally and they are committed; the generator never reads the vault.
 - List pages use Quarto listings from a data file. Rows without a page link
   straight to the publisher or public `url`. Rows with a page link to it.
 - A Python script, not Quarto, turns allowlisted data into those files (0003,
-  0004).
+  0004). Generation is its own step (`sync/generate.py`) and reads only
+  committed files. The generated pages are committed, so the owner sees every
+  page before it is pushed; CI regenerates them in memory and compares
+  (`generate.check`), so a hand edit fails the build (2026-11-26).
 - Deployment uses a GitHub Actions workflow with the pinned Quarto version.
 - The PDF CV is not tied to Quarto. It may use Quarto or Typst later and
   reads the same data.
@@ -26,8 +30,10 @@ locally and they are committed; the generator never reads the vault.
 ## Alternatives
 
 - Hugo: smaller, one program, and it makes the URLs by default. Rejected
-  because the owner would not be able to maintain its Go templates, and the
-  CV advantage of one toolchain was real.
+  because the owner would not be able to maintain its Go templates. The
+  "CV advantage of one toolchain" lapsed with 0008 (the CV is built on the
+  vault side); Quarto stays for maintainability from Python and R and for
+  the navbar, theme, listings and sitemap (2026-11-26).
 - Jekyll: rejected because it needs Ruby, can't make PDFs, and its
   GitHub-built benefit is lost when the data is generated locally.
 

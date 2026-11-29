@@ -1,6 +1,7 @@
 # 0002. URL scheme and permanent links
 
-Status: accepted, 2026-11-21
+Status: accepted, 2026-11-21. Updated 2026-11-29 to match the approved design
+(`design/academic-website.md`, changes of 2026-11-26 and 2026-11-28).
 
 ## Context
 
@@ -23,8 +24,9 @@ CVs, application forms, emails, slides and papers.
   Without
   these, it is a row on its list page linking straight to the publisher
   (DOI) or its public `url`. Every public item still gets an ID, so its page
-  can appear later at the reserved URL. Rows with a page show a small icon.
-  Added 2026-11-21.
+  can appear later at the reserved URL. Rows with a page show the word "More"
+  in a column (the owner's wording, 2026-11-28; a small icon was the first
+  idea). Added 2026-11-21.
 - Other item types (courses, software, datasets, awards) get no item
   pages. They appear as rows on list pages created when there is content. A
   page can be added later at `/<type>/<id>/` without changing existing links.
@@ -32,14 +34,15 @@ CVs, application forms, emails, slides and papers.
   titles.
 - A published URL is never removed, renamed or reused. A withdrawn paper keeps
   its page with a withdrawal notice.
-- **Safety net: Quarto `aliases:` (added 2026-11-24).** If a page must move
-  anyway (an item's type is corrected, a non-item page is renamed), its new
-  source file lists the old path under `aliases:`. Quarto then writes a small
-  HTML file at the old path whose JavaScript sends the browser to the new
-  page, keeping any `#anchor` and `?query`. This is a client-side redirect,
-  which GitHub Pages can host. It is a fallback, not a licence to move pages:
-  URLs are still chosen never to need it, and a withdrawn item still gets a
-  tombstone, not a redirect.
+- **No `aliases:` safety net (withdrawn 2026-11-26).** Pages do not move, so
+  there is no redirect fallback. A type that disagrees with the manifest is
+  an error, fixed in the export, not by moving a page. A withdrawn item gets
+  a tombstone, not a redirect. (The 2026-11-24 idea was a Quarto `aliases:`
+  redirect, a JavaScript-only page; it was dropped because it was never a
+  reliable substitute for a stable URL.)
+- **The ledger holds page URLs only (2026-11-26).** Hosted files and the CV
+  PDF are not in it, so a file can be taken down; keeping their URLs stable
+  is a habit, not a check.
 - `/es/` stays reserved (see 0001).
 - The format of `<id>` is set in 0003.
 - **Eligible statuses** for papers: published, in press, preprint. Work in
@@ -73,11 +76,8 @@ CVs, application forms, emails, slides and papers.
 
 - Every paper, talk and poster ID, once public, is permanent, whether or not
   its page exists yet.
-- The ledger check (0009) accepts a released URL if it has a page, a
-  tombstone, or an alias redirect file. The check must look at the built
-  file itself: Quarto silently skips an alias that would overwrite a real
-  page, and with a leading-`/` alias it may not even warn (read from Quarto's
-  source, not tested).
+- The ledger check (0009) accepts a released URL if it has a page or a
+  tombstone. The post-render check looks at the built file itself.
 - No empty item pages. A reader cannot tell from a row alone whether it has a
   page, so the icon shows it.
 - Papers, talks and posters need enough fields to fill a page (0004).

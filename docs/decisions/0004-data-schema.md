@@ -1,6 +1,7 @@
 # 0004. Data schema and public allowlist
 
-Status: accepted, 2026-11-21 (see Open points)
+Status: accepted, 2026-11-21 (see Open points). Updated 2026-11-29 to match
+the approved design (`design/academic-website.md`).
 
 ## Context
 
@@ -30,13 +31,16 @@ Three layers, each with its own home:
    copied from the vault. Optional (changed 2026-11-24): an item may have
    none. For a paper published under CC BY, the file may instead or also
    hold the paper's real abstract, copied by the owner from the publisher,
-   with its license and source recorded next to it (0007). The file's front
-   matter then carries `abstract_license_url` (as Crossref returns it),
-   `abstract_source` (the DOI) and `abstract_license_checked` (the
-   `YYYY-MM-DD` date of the check). These fields are written only by the
-   check described in 0007, never by hand.
-3. **Site-only fields, in this repo**: `id` (0003), `related` (links to other
-   items), and any `files` entries.
+   with its license and source recorded next to it (0007). The license
+   record (`url`, `doi`, `checked` date) does not live in the owner's file
+   (changed 2026-11-27): it is in `data/abstract-licenses.yml`, keyed by
+   `<type>/<id>` and written only by the check described in 0007, so no
+   program ever writes into a file the owner wrote. Phase 2: until the first
+   item needs it, an `abstract` key is rejected.
+3. **Site-only fields, in this repo**: `id` (0003, in `data/manifest.yml`),
+   and in the authored file's front matter `related` (links to other items,
+   as `<type>/<id>`) and `files` entries (`url`, `label`, `rights`; a hosted
+   `path` is Phase 2). Any other front matter key is an error.
 
 Never copied: `evidence`, `topics`, `requirements`, `requirement_status`,
 `author_position`, `venue_scope`, `issn`, `site`, `site_consent`,
@@ -44,7 +48,8 @@ Never copied: `evidence`, `topics`, `requirements`, `requirement_status`,
 
 Visibility: an item is public only when two things hold: the owner has set
 consent on the vault note (so the vault's export contains it, 0008), and the
-manifest has an entry for it (0003). A vault `pub_status` of `published` never
+manifest has an entry for it (0003), which `sync` adds only after the owner
+confirms the ID in `sync-pending.yml` (2026-11-27). A vault `pub_status` of `published` never
 makes an item public by itself. Unpublished manuscripts follow 0002. Changed
 2026-11-21: the site no longer has its own `public` flag.
 
@@ -77,8 +82,9 @@ Files:
   to the under-10-minutes goal. An item without one is still a list row.
 - Changing the allowlist later is easy to widen and slow to narrow, because
   data already committed stays in history.
-- The CLAUDE.md "Pending setup" hookify rule must check for fields not on
-  this list.
+- The fields not on this list are rejected by the schemas
+  (`sync/export_schema.py`, `sync/schemas.py`), run by `checks` in the hooks
+  and in CI. The hookify rules hold no privacy patterns (2026-11-26).
 
 ## Confirmed 2026-11-21
 

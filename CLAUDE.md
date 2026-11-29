@@ -50,7 +50,7 @@ EGM artifact directory: design/
 
 ## Where things stand (update when it changes)
 
-- Design phase, no site code yet. Decisions 0001-0010 are in `docs/decisions/`; the summary and open items are in `design/concepts_brief.md`.
+- Build phase (since 2026-11-29). Decisions 0001-0010 are in `docs/decisions/` (0002, 0003, 0004, 0006, 0007 and 0009 updated 2026-11-29); the design is `design/academic-website.md`.
 - The vault agent has answered: consent lives in the vault, records are keyed by `uid`, export schema version 1 (`design/reply-from-vault-agent.md`, `design/reply-2-from-vault-agent.md`). The input schema and tests are in `sync/`. Decisions 0002, 0003, 0004, 0008 and 0009 are updated.
 - Design approved on 2026-11-25: `design/academic-website.md` (final;
   `design/design_draft.md` is the working copy it was saved from). Summaries
@@ -79,12 +79,20 @@ EGM artifact directory: design/
   out, owner's display wording: "More", ISO dates, no "Free"). The one
   allowed Stage 9 re-audit ran the same day (0 Blockers); its fixes are
   applied (round 2 in the report). The EGM review is complete. Step 0
-  (Quarto spike) done 2026-11-28, results in 0006 "Tested". Order of work
-  steps 1-2 done. Next: step 3 (`sync/generate.py`).
+  (Quarto spike) done 2026-11-28, results in 0006 "Tested".
+- Order of work steps 0-12 are done and committed (Phase 1 only; Phase 2 is
+  not built). The CI workflow, the hooks' pre-push side and a real CV have
+  not run yet. Next: step 13, the first real `sync` and the first push. Open
+  before it: `authored/home.md` and `authored/research.md` (owner; the build
+  fails without them), the repo's Pages source set to "GitHub Actions"
+  (owner), and the two confirmed paper IDs (`data/manifest.yml`, `items.yml`
+  and `papers/listing.yml` are written but not committed; a commit makes the
+  IDs permanent once pushed).
 
 ## Pending setup (remind me; remove each line once done)
 
-- AFTER the site scaffold exists: run claude-code-setup once.
+- AFTER the site scaffold exists (it does now, since step 8): run
+  claude-code-setup once.
 - LATER, after adding a few items by hand: use skill-creator for an
   "add item → regenerate → review → push" skill.
 
