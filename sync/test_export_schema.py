@@ -6,7 +6,7 @@ import unittest
 
 import yaml
 
-import export_schema as es
+from sync import export_schema as es
 
 SAMPLE = os.path.join(os.path.dirname(__file__), "..", "design", "site-export.sample.yaml")
 

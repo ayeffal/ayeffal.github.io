@@ -20,5 +20,10 @@ _site/
 .claude/settings.local.json
 CLAUDE.local.md
 
+# Python
+.venv/
+__pycache__/
+*.tmp
+
 # Local staging (not for the repo)
 staging/

@@ -68,8 +68,8 @@ EGM artifact directory: design/
   out, owner's display wording: "More", ISO dates, no "Free"). The one
   allowed Stage 9 re-audit ran the same day (0 Blockers); its fixes are
   applied (round 2 in the report). The EGM review is complete. Step 0
-  (Quarto spike) done 2026-11-28, results in 0006 "Tested". Next: Order of
-  work step 1 (`.venv/`, `requirements.txt`, `.gitignore`, `sync/__init__.py`).
+  (Quarto spike) done 2026-11-28, results in 0006 "Tested". Order of work
+  step 1 done. Next: step 2 (`sync/schemas.py`, `sync/files.py`).
 
 ## Pending setup (remind me; remove each line once done)
 

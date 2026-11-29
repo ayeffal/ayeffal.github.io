@@ -2,7 +2,8 @@
 
 Contract: design/reply-from-vault-agent.md. Rejects anything unknown or
 missing. Error messages name an item index and a field, never a value, so a
-report cannot leak titles (decision 0009).
+report cannot leak titles (decision 0009). It also validates the committed
+copy, data/items.yml, which has the same shape.
 """
 
 import datetime
@@ -154,7 +155,7 @@ def validate_export(data):
 
 def load_export(path):
     """Read and validate the export file. Raise ExportError on any problem."""
-    import yaml  # PyYAML: the only third-party dependency
+    import yaml  # PyYAML: the only dependency of this module
 
     with open(path, encoding="utf-8") as fh:
         data = yaml.safe_load(fh)
