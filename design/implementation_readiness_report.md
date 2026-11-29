@@ -123,6 +123,86 @@ Wording and precision, all from the three reports:
 - whether Claude Code honours `Write(...)` deny rules separately from `Edit(...)`;
 - whether `deploy-pages` strictly needs the `github-pages` environment (GitHub's examples always set it).
 
+## Round 2 (the one allowed re-audit, commit `045f388`, lines 1042–2033)
+
+Same three reviewers, fresh contexts, all completed:
+- readiness: 0 Blockers, 11 Majors, 7 Nits;
+- codebase-details: 0 Blockers, 8 Majors, 11 Nits;
+- style: 0 Blockers, 17 Majors, 33 Nits.
+
+Merged: **0 Blockers, 13 Majors (S1–S13), one batch of Nits**.
+
+The codebase reviewer confirmed every claim about existing code. The
+orchestrator verified two more:
+- `yaml.safe_dump` writes `False` as `false` and `"no"` as `'no'`;
+- a PyYAML error message prints the broken source line, title included.
+
+| # | Finding | Proposed fix | Sources |
+| :--- | :--- | :--- | :--- |
+| S1 | Step 3 (strip) can't pass its tests: they use `check_binary` and `make_pdf` from step 5. | Order: 3 generate, 4 `checks/` and hooks, 5 strip. | IR M1, CD M1, ST M6 |
+| S2 | `.venv/` and `__pycache__/` aren't ignored until step 6; `checks` would flag thousands of venv files as "unknown binary", and `git add -A` would commit them. | Step 1 adds `.venv/`, `__pycache__/` (and `*.tmp`) to `.gitignore`. | IR M2, CD M2, CD N5 |
+| S3 | Step 6 puts the deny rule before the manifest Claude must create. | Manifest first, then the deny rule. | CD M3 |
+| S4 | Tests that make commits say "no git identity is needed"; `git commit` fails on CI without one. | Test commits pass `-c user.name=test -c user.email=test@localhost`. | IR M3, CD M4, ST M10 |
+| S5 | A local `quarto render` prints "Last updated local preview", so the post-render check fails in E2E 1 and 4. | E2E renders pass a date with `-M`, as CI does. | IR M4, CD M5 |
+| S6 | The readers' return shape is undefined; `disk_reader(root)` contradicts "never a repo root". | Each factory returns `(read, paths)`: `disk_reader()`, `index_reader()`, `commit_reader(sha)`, `overlay_reader(outputs, base)`. | IR M5, CD N2, ST M3 |
+| S7 | How `generate` and the importer report errors is undefined; `sync` has no source for "rows, pages, tombstones"; the dry-run counts and the generate write list are missing. | Both collect every error and raise one exception carrying the list; `build_outputs` returns `(outputs, report)`; counts include waiting entries; dry run prints "N items need an ID, N missing from the export". | IR M6, IR M11, ST M15, ST M16 |
+| S8 | `sync-pending.yml` can't be written as shown with `safe_dump` (it writes `false`, drops comments). | **Owner's choice** (breakdown). | IR M7, CD M6 |
+| S9 | A malformed YAML file (pending file, export, front matter) crashes with a traceback that prints the broken line, which can hold a title (0009). | Every YAML load is wrapped; an error is reported as `<file>[<line>]: not valid YAML`, never with the parser's text. | IR M8 (verified) |
+| S10 | `strip_image`: where `kind` comes from and how a PNG with transparency becomes a JPEG are unstated (Pillow raises). | `kind` from `<dest>`'s extension; `convert("RGB")` for JPEG; non-JPEG/PNG sources refused. | IR M9, CD M7 |
+| S11 | Embedded files can slip through: `/EmbeddedFiles` lives under `/Root/Names`, and file-attachment annotations survive `add_page`; `mailto:` link targets aren't in the extracted text. | Strip drops file-attachment annotations; the check rejects `/Root/Names/EmbeddedFiles` and attachment annotations, and scans link URIs. | CD M8 |
+| S12 | The item page body markup is left to the implementer. | **Owner wording** (breakdown): Markdown layout proposed. | IR M10 |
+| S13 | Precision batch: one error-format exception named; `scan_text` gets a `home` parameter; fixed header texts; `checks` step 1 limited to item authored files; the "steps 2 and 3" sentence moved and corrected; preprint vs paper citation rule; a fixed map for `open_copy_kind` labels; key order per file type; "no qualifying title word" gives `""`; the `check_binary` call in the strip test; "Target File N" instead of "item N". | As in ST M1, M2, M4, M7–M9, M11–M14, M17. | ST |
+
+**Nits (one batch):**
+- Scanning:
+  - exempt matches are replaced by a space, and the scan runs line by line;
+  - IPTC data (`photoshop`) is refused in images;
+  - all YAML 1.1 true/false words are accepted.
+- Git calls:
+  - `-z` on git file listings, so non-ASCII names aren't quoted;
+  - `git cat-file blob` instead of `git show`.
+- Workflow and settings:
+  - `concurrency: {group: pages, cancel-in-progress: false}`;
+  - deny rules written as `/authored/**` and so on (relative to the settings file; unverified).
+- Test helper and E2E:
+  - `make_pdf` names its pypdf calls and escapes `(`, `)` and `\`;
+  - the owner runs E2E 1's `git config core.hooksPath` step (hookify blocks Claude).
+- ID suggestion:
+  - title words get the same accent removal;
+  - a hyphen in a surname stays a hyphen (`García-López` → `garcia-lopez`).
+- Step 0 and edge cases:
+  - Step 0 row 2 also tests an empty listing, a row with no `path` and an empty column header;
+  - no ancestor test under `--staged`;
+  - the command lines refuse to run outside the repo root.
+- Fix CLAUDE.md's "step 10" reference (now step 12).
+- Style nits from ST:
+  - "they" → "the dependencies";
+  - name the hooks command;
+  - name post-render check 5;
+  - JPEG bytes `FF D8 FF`;
+  - ledger `#` lines;
+  - "exactly one of `path` and `url`";
+  - "keyed by uid";
+  - verbs in the importer bullets;
+  - quoted `checked`;
+  - the strip output format follows `<dest>`;
+  - drop "also";
+  - name the JSON-LD element;
+  - the display order vs file key order note;
+  - the Step 0 #2 fallback sentence;
+  - the item 25 heading;
+  - "latest release tag on the day of implementation";
+  - drop the repeated coverage sentence;
+  - "Static analysis: none added";
+  - E2E pass criteria;
+  - commit each leak file separately;
+  - render before the post-render check in E2E 4;
+  - "folder" throughout.
+
+**Declined:** ST N2, dropping the dated "(2026-11-28, Stage 9)" stamps.
+They point a reader to the decision that set each rule, and the decision
+updates depend on them.
+
 ## Owner decisions
 
 Decided one by one, 2026-11-28, and applied to the design the same day.
@@ -147,7 +227,20 @@ Decided one by one, 2026-11-28, and applied to the design the same day.
 *   **Contested (agreed):** IR M5 (`.gitattributes` exists) and IR M12
     (`staging/` is already ignored). Item 31 notes the second.
 
-Added by the orchestrator while applying the fixes:
+Round 2, decided one by one, 2026-11-28, and applied the same day:
+
+*   **Accepted as proposed:** S1–S7, S9–S11, S13, all round-2 Nits.
+*   **S8:** option A. The pending file is written as text, so it keeps
+    `confirm: no`, the header and `# suggested`.
+*   **S12:** the proposed Markdown layout for item pages.
+*   **Declined:** ST N2 (the date stamps stay).
+*   **Orchestrator additions:**
+    *   the open copy is shown once if its URL equals `preprint_url`;
+    *   a test loads the written pending file back.
+*   This was the one re-audit the review allows. No further Stage 9 round
+    runs; anything left is an accepted trade-off.
+
+Added by the orchestrator while applying the round-1 fixes:
 
 *   The disk file list includes untracked files (`git ls-files --cached
     --others --exclude-standard`), so a new authored file is seen before

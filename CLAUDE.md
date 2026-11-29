@@ -44,7 +44,7 @@ EGM artifact directory: design/
 - Design approved on 2026-11-25: `design/academic-website.md` (final;
   `design/design_draft.md` is the working copy it was saved from). Summaries
   are written site-side, `sync` generates committed pages, one writer per
-  file. Updates to 0004, 0006 and 0009 are step 10 of its Order of work.
+  file. Updates to 0004, 0006 and 0009 are step 12 of its Order of work.
 - EGM review in progress (interactive, all rubrics). Stage 5 done
   (`design/zoom_out_report.md`); its findings were applied to the design on
   2026-11-26 (pre-push hook, ledger holds page URLs only, no `aliases:`,
@@ -65,9 +65,10 @@ EGM artifact directory: design/
   kept for rebuilding without the vault). Stage 9 done
   (`design/implementation_readiness_report.md`); decided one by one and
   applied 2026-11-28 (order of work rebuilt, venv chosen, hooks written
-  out, owner's display wording: "More", ISO dates, no "Free"). The EGM
-  review is complete. Next: Step 0 (Quarto spike; Quarto is not
-  installed yet).
+  out, owner's display wording: "More", ISO dates, no "Free"). The one
+  allowed Stage 9 re-audit ran the same day (0 Blockers); its fixes are
+  applied (round 2 in the report). The EGM review is complete. Next:
+  Step 0 (Quarto spike; Quarto is not installed yet).
 
 ## Pending setup (remind me; remove each line once done)
 
