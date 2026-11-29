@@ -73,10 +73,6 @@ EGM artifact directory: design/
 
 ## Pending setup (remind me; remove each line once done)
 
-- BEFORE the first commit of generated data: create the hookify rules (design
-  file 33): one blocks shell writes to owner files, one blocks bypassing the
-  git hooks (`--no-verify`, `core.hooksPath`, edits to `.githooks/`). The
-  privacy patterns live only in `checks/privacy.py`.
 - AFTER the site scaffold exists: run claude-code-setup once.
 - LATER, after adding a few items by hand: use skill-creator for an
   "add item → regenerate → review → push" skill.
