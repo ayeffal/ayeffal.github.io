@@ -67,8 +67,9 @@ EGM artifact directory: design/
   applied 2026-11-28 (order of work rebuilt, venv chosen, hooks written
   out, owner's display wording: "More", ISO dates, no "Free"). The one
   allowed Stage 9 re-audit ran the same day (0 Blockers); its fixes are
-  applied (round 2 in the report). The EGM review is complete. Next:
-  Step 0 (Quarto spike; Quarto is not installed yet).
+  applied (round 2 in the report). The EGM review is complete. Step 0
+  (Quarto spike) done 2026-11-28, results in 0006 "Tested". Next: Order of
+  work step 1 (`.venv/`, `requirements.txt`, `.gitignore`, `sync/__init__.py`).
 
 ## Pending setup (remind me; remove each line once done)
 
@@ -76,8 +77,6 @@ EGM artifact directory: design/
   file 33): one blocks shell writes to owner files, one blocks bypassing the
   git hooks (`--no-verify`, `core.hooksPath`, edits to `.githooks/`). The
   privacy patterns live only in `checks/privacy.py`.
-- WHEN the design doc is approved and building starts: install frontend-design,
-  modern-web-guidance and playwright (@claude-plugins-official, project scope).
 - AFTER the site scaffold exists: run claude-code-setup once.
 - LATER, after adding a few items by hand: use skill-creator for an
   "add item → regenerate → review → push" skill.

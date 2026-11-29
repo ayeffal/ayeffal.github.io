@@ -710,7 +710,9 @@ What the hooks cannot do is under "Risks and Mitigations".
 ### Site configuration
 
 *   `_quarto.yml`: website project, `site-url: https://ayeffal.github.io/`,
-    `output-dir: _site`, the explicit `render:` list, default theme, search
+    `output-dir: _site`, the explicit `render:` list, default theme,
+    `format: html: html-math-method: plain` (without it, listing pages load
+    MathJax and a polyfill from CDNs; Step 0 #9, 2026-11-28), search
     off (five pages need none), navbar with Home, Research, Papers, a "Talks
     and posters" menu (Talks, Posters) and CV.
 *   Footer: the contact line `ayeffal (at) unsam (dot) edu (dot) ar` (no
@@ -1190,10 +1192,12 @@ fallback, so no step later waits on a decision.
 | 6 | `include-in-header: - text: '<meta ...>'` in front matter lands in `<head>`. | Write the tags to `<id>/_head.html` and use `include-in-header: _head.html`. |
 | 7 | `{{< include /authored/home.md >}}` works while `authored/` is not rendered. | Move owner text to `authored/_home.md` (Quarto skips `_` files). |
 | 8 | Record whether `sitemap.xml` lists `/x/` or `/x/index.html`. | None needed: the post-render check accepts both. |
-| 9 | Default theme loads nothing from another site. | Set `theme: none` plus a small local CSS file. |
+| 9 | Default theme loads nothing from another site. | Set `theme: none` plus a small local CSS file. **Result (2026-11-28): the theme was clean, but listing pages loaded MathJax and a polyfill from CDNs; `html-math-method: plain` removed them (see Site configuration).** |
 | 10 | `strip_pdf` (pypdf) run twice on the same input gives identical bytes. Not Quarto, but tested in the same spike. | `data/cv.yml` gains `source_sha256` (of the vault PDF as read), and "changed" is decided by that hash, not by the stripped bytes. |
 
-Record the results in 0006 under "Tested" (Order of work step 12).
+Results of the 2026-11-28 run are recorded in 0006 under "Tested". Check 2
+needed its empty-header fallback (a single space); the other checks passed as
+written, except #9 above.
 
 ### Target Files to Create/Modify
 

@@ -2,6 +2,9 @@
   "enabledPlugins": {
     "claude-md-management@claude-plugins-official": true,
     "hookify@claude-plugins-official": true,
-    "egm@egm": true
+    "egm@egm": true,
+    "frontend-design@claude-plugins-official": true,
+    "modern-web-guidance@claude-plugins-official": true,
+    "playwright@claude-plugins-official": true
   }
 }
